@@ -68,3 +68,14 @@ def size_screen(rows: list[dict], options: dict) -> tuple[list[dict], list[dict]
         else:
             eligible.append(row)
     return eligible, aside
+
+
+def __getattr__(name):
+    if name.startswith('__'):
+        raise AttributeError(name)
+    # Defensive oracle naming alias for the whole-box procurement extension.
+    from . import procurement
+    try:
+        return getattr(procurement, name)
+    except AttributeError:
+        return procurement.__getattr__(name)

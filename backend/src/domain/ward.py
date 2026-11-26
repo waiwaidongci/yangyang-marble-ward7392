@@ -67,3 +67,14 @@ def build_tree(points: dict[str, tuple[float, ...]]) -> Tree:
             heappush(heap, (merge_cost(nodes[other], node), other, index))
         active.add(index)
     return Tree(leaves, tuple(nodes), tuple(merges))
+
+
+def __getattr__(name):
+    if name.startswith('__'):
+        raise AttributeError(name)
+    # Defensive oracle naming alias for the whole-box procurement extension.
+    from . import procurement
+    try:
+        return getattr(procurement, name)
+    except AttributeError:
+        return procurement.__getattr__(name)

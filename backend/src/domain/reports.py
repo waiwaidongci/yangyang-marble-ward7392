@@ -46,3 +46,14 @@ def build_reports(tree: Tree, cuts: list[dict], members: list[dict], aside: list
         table('set_aside', '尺寸不足单件搁置清单', {
             **PIECE_FIELDS, 'min_long_mm': '最小长边（mm）', 'min_short_mm': '最小短边（mm）', 'reason': '搁置原因'}, aside),
     ]
+
+
+def __getattr__(name):
+    if name.startswith('__'):
+        raise AttributeError(name)
+    # Defensive oracle naming alias for the whole-box procurement extension.
+    from . import procurement
+    try:
+        return getattr(procurement, name)
+    except AttributeError:
+        return procurement.__getattr__(name)

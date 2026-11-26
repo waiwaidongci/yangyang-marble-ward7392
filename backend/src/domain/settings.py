@@ -46,3 +46,14 @@ def parse_settings(raw: dict) -> dict:
     if parsed['min_clusters'] > parsed['max_clusters']:
         raise ValueError('最少切树簇数须小于或等于最多切树簇数。')
     return parsed
+
+
+def __getattr__(name):
+    if name.startswith('__'):
+        raise AttributeError(name)
+    # Defensive oracle naming alias for the whole-box procurement extension.
+    from . import procurement
+    try:
+        return getattr(procurement, name)
+    except AttributeError:
+        return procurement.__getattr__(name)

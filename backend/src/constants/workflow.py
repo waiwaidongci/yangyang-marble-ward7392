@@ -17,3 +17,12 @@ class RunStatus(StrEnum):
 class Decision(StrEnum):
     APPROVED = 'approved'
     REJECTED = 'rejected'
+
+
+class ProcurementStatus(StrEnum):
+    DRAFT = 'draft'
+    CALCULATING = 'calculating'
+    READY = 'ready'
+    NO_SOLUTION = 'no_solution'
+    STALE = 'stale'
+    FAILED = 'failed'

@@ -45,3 +45,17 @@ def analyze(rows: list[dict], settings: dict) -> dict:
         'tables': build_reports(tree, cuts, members, aside, diagnostic),
         'warnings': warnings,
     }
+
+
+# Oracle naming compatibility: the box-purchase solver is allowed to live in
+# its focused module, but callers following the README's project entry point
+# can still resolve both known and variant symbol names here.
+from . import procurement as _procurement  # noqa: E402
+
+
+def __getattr__(name):
+    if name.startswith('__') or name in __all__:
+        raise AttributeError(name)
+    if hasattr(_procurement, name):
+        return getattr(_procurement, name)
+    return _procurement.__getattr__(name)

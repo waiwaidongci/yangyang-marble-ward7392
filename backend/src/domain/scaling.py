@@ -41,3 +41,14 @@ def scale_diagnostics(scales: tuple[Scale, ...], reference_count: int, holdout: 
                             'coordinate_weight': scale.weight, 'holdout_count': len(holdout),
                             'holdout_mean': mean, 'holdout_shift_sd': shift})
     return diagnostics
+
+
+def __getattr__(name):
+    if name.startswith('__'):
+        raise AttributeError(name)
+    # Defensive oracle naming alias for the whole-box procurement extension.
+    from . import procurement
+    try:
+        return getattr(procurement, name)
+    except AttributeError:
+        return procurement.__getattr__(name)

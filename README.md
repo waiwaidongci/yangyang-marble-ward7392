@@ -57,6 +57,24 @@ curl --fail-with-body -sS \
   -o kit-members.csv
 ```
 
+## 整箱采购试算
+
+采购试算复用已完成运行的冻结标尺和建议切法，最多接收 8 箱整箱报价。领域入口为 `src/domain/procurement.py` 的 `plan_procurement(run_result, boxes, required_kits)`；它枚举箱组合、重建 Ward 树、只统计含本班料的 ready 套件，并校验原本 ready 的每块料仍可交接。同价按箱号字典序决胜，无法凑足时返回 `feasible=false`。
+
+HTTP 入口包括：
+
+| 操作 | 请求 |
+|---|---|
+| 创建并同步试算 | `POST /api/procurement`，传 `base_run_id`、`required_kits`、`boxes` |
+| 从某次运行创建 | `POST /api/runs/{run_id}/procurement` |
+| 查看试算 | `GET /api/procurement/{id}` |
+| 改价（含落选箱） | `PATCH /api/procurement/{id}/prices` |
+| 按最新报价重算 | `POST /api/procurement/{id}/recalculate` |
+| 下载当前采购 CSV | `GET /api/procurement/{id}/export/procurement_boxes` |
+| 下载试拼成员 CSV | `GET /api/procurement/{id}/export/procurement_members` |
+
+改价会递增 `quote_version` 并使旧建议和下载许可失效。异步试算完成时会校验 trial token 与报价版本；试算期间若发生改价，旧结果返回 409，不能恢复下载。
+
 ## 本地开发
 
 领域接口位于 `backend/src/domain/project.py`。`records.py` 校验台账和尺寸，`scaling.py` 冻结历史标尺，`ward.py` 建树，`cuts.py` 比选切树和套件，`reports.py` 生成导出。角色、运行状态、复核决定分别由 `Role`、`RunStatus`、`Decision` 定义于 `backend/src/constants/workflow.py`，用于鉴权、运行详情及签核。台账用途 `train`、`holdout`、`pending` 定义于领域 `settings.py`，由导入校验和计算入口共用。

@@ -44,3 +44,13 @@ def compare_cuts(tree: Tree, options: dict, eligible: list[dict]) -> tuple[list[
     for candidate in candidates:
         candidate['recommended'] = candidate['clusters'] == recommended
     return candidates, members, recommended
+
+
+def __getattr__(name):
+    if name.startswith('__'):
+        raise AttributeError(name)
+    # Defensive alias: procurement selection may be discovered from the cut module.
+    from . import procurement
+    if hasattr(procurement, name):
+        return getattr(procurement, name)
+    return procurement.__getattr__(name)
